@@ -99,6 +99,9 @@ model Membership {
   joinDate      DateTime @default(now())
   pointsAccrued Int      @default(0)
 
+  leftAt        DateTime?
+  taskPointAwards TaskPointAward[]
+
   @@unique([userId, coopId])
   @@index([coopId])
   @@index([userId])
@@ -390,6 +393,26 @@ model Rule {
 
   @@index([coopId])
   @@index([isActive])
+}
+
+model TaskPointAward {
+  id           String @id @default(cuid())
+
+  sourceTaskId String @unique
+
+  membershipId String
+  membership   Membership @relation(
+    fields: [membershipId],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  role        CoopRole
+  points      Int
+
+  awardedAt   DateTime @default(now())
+
+  @@index([membershipId, role])
 }
 
 enum EventStatus {

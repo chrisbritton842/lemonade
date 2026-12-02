@@ -139,6 +139,7 @@ model Task {
 
   assignedToId String?
   assignedTo   User?     @relation("AssignedTasks", fields: [assignedToId], references: [id], onDelete: SetNull)
+  reviewFeedback String?
 
   role         CoopRole?
   points       Int       @default(1)

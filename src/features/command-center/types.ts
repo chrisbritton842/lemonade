@@ -1,4 +1,4 @@
-import type { EventType } from "@/generated/prisma/enums";
+import type { CoopRole,EventType } from "@/generated/prisma/enums";
 
 export type CommandCenterRole = {
     role: string;
@@ -142,4 +142,30 @@ export type CommandCenterEditableEvent = {
     startTime: string;
     endTime: string;
     location: string | null;
+};
+
+export type TaskReviewDecision = "APPROVE" | "REQUEST_CHANGES";
+
+export type ReviewTaskState = {
+    status: "idle" | "success" | "error";
+    decision: TaskReviewDecision | null;
+    message: string;
+    errors: {
+        feedback?: string[];
+    };
+    refreshQueue?: boolean;
+};
+
+export type CommandCenterReviewTask = {
+    id: string;
+    title: string;
+    description: string | null;
+    role: CoopRole | null;
+    points: number;
+    assignedToName: string;
+    submittedAtISO: string | null;
+    submittedAtLabel: string;
+    reviewFeedback: string | null;
+    canReview: boolean;
+    unavailableReason: string | null;
 };

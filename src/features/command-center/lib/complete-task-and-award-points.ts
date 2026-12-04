@@ -154,4 +154,4 @@ const completeTaskAndAwardPoints = async (
     return award;
 };
 
-export { completeTaskAndAwardPoints };
+export { completeTaskAndAwardPoints, TaskReviewError };

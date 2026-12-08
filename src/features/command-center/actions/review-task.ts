@@ -89,61 +89,61 @@ const reviewTaskAction = async (
             ? rawDecision
             : null;
 
-        const parsed = reviewTaskSchema.safeParse({
-            coopId: formData.get("coopId"),
-            taskId: formData.get("taskId"),
-            submittedAt: formData.get("submittedAt"),
-            decision: rawDecision,
-            feedback: formData.get("feedback") ?? "",
-        });
+    const parsed = reviewTaskSchema.safeParse({
+        coopId: formData.get("coopId"),
+        taskId: formData.get("taskId"),
+        submittedAt: formData.get("submittedAt"),
+        decision: rawDecision,
+        feedback: formData.get("feedback") ?? "",
+    });
 
-        if (!parsed.success) {
-            const feedbackErrors = parsed.error.issues
-                .filter((issue) => issue.path[0] === "feedback")
-                .map((issue) => issue.message);
+    if (!parsed.success) {
+        const feedbackErrors = parsed.error.issues
+            .filter((issue) => issue.path[0] === "feedback")
+            .map((issue) => issue.message);
 
+        return {
+            status: "error",
+            decision,
+            message:
+                feedbackErrors.length > 0
+                    ? "Check the review feedback and try again."
+                    : "The review request is invalid. Refresh the page and try again.",
+            errors:
+                feedbackErrors.length > 0
+                    ? { feedback: feedbackErrors }
+                    : {},
+            refreshQueue: false,
+        };
+    }
+
+    const input = parsed.data;
+    const expectedSubmittedAt = new Date(input.submittedAt);
+
+    try {
+        const currentUser = await getCurrentUser();
+        const reviewerId = currentUser?.user.id;
+
+        if (!reviewerId) {
             return {
                 status: "error",
-                decision,
-                message:
-                    feedbackErrors.length > 0
-                        ? "Check the review feedback and try again."
-                        : "The review request is invalid. Refresh the page and try again.",
-                errors:
-                    feedbackErrors.length > 0
-                        ? { feedback: feedbackErrors }
-                        : {},
+                decision: input.decision,
+                message: "Please sign in again before reviewing tasks.",
+                errors: {},
                 refreshQueue: false,
             };
         }
 
-        const input = parsed.data;
-        const expectedSubmittedAt = new Date(input.submittedAt);
-
-        try {
-            const currentUser = await getCurrentUser();
-            const reviewerId = currentUser?.user.id;
-
-            if (!reviewerId) {
-                return {
-                    status: "error",
-                    decision: input.decision,
-                    message: "Please sign in again before reviewing tasks.",
-                    errors: {},
-                    refreshQueue: false,
-                };
-            }
-
-            for (
-                let attempt = 1;
-                attempt <= MAX_TRANSACTION_ATTEMPTS;
-                attempt += 1
-            ) {
-                try {
-                    await prisma.$transaction(
-                        async (tx) => {
-                            const reviewerMembership = 
-                              await tx.membership.findFirst({
+        for (
+            let attempt = 1;
+            attempt <= MAX_TRANSACTION_ATTEMPTS;
+            attempt += 1
+        ) {
+            try {
+                await prisma.$transaction(
+                    async (tx) => {
+                        const reviewerMembership = 
+                            await tx.membership.findFirst({
                                 where: {
                                     userId: reviewerId,
                                     coopId: input.coopId,
@@ -338,7 +338,7 @@ const reviewTaskAction = async (
                 ? "The task has been approved and points have been awarded."
                 : "The task has been returned to the worker for changes.",
         errors: {},
-        refreshQueue: false,
+        refreshQueue: true,
     };
 }
 

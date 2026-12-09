@@ -14,6 +14,7 @@ import type {
     CommandCenterMembership,
     CommandCenterProduct,
     CommandCenterProposal,
+    CommandCenterReviewTask,
     CommandCenterRule,
     CommandCenterTask,
 } from "@/features/command-center/types";
@@ -25,6 +26,7 @@ import { ProductsPanel } from "./products-panel";
 import { ProposalsPanel } from "./proposals-panel";
 import { RoleTaskBoard } from "./role-task-board";
 import { RulesPanel } from "./rules-panel";
+import { TaskReviewPanel } from "./task-review-panel";
 import { TeamChatPanel } from "./team-chat-panel";
 
 type CommandCenterPageShellProps = {
@@ -33,6 +35,7 @@ type CommandCenterPageShellProps = {
     nextEvent: CommandCenterEvent | null;
     tasks: CommandCenterTask[];
     availableTasks: CommandCenterTask[];
+    tasksToReview: CommandCenterReviewTask[];
     proposals: CommandCenterProposal[];
     currentUserIsBoardMember: boolean;
     events: CommandCenterCalendarEvent[];
@@ -48,6 +51,7 @@ const CommandCenterPageShell = ({
     nextEvent,
     tasks,
     availableTasks,
+    tasksToReview,
     proposals,
     currentUserIsBoardMember,
     events,
@@ -78,6 +82,12 @@ const CommandCenterPageShell = ({
                     >
                         <GridItem minW={0}>
                             <Stack gap={6}>
+                                {currentUserIsBoardMember && (
+                                    <TaskReviewPanel
+                                        coopId={coop.id}
+                                        tasks={tasksToReview}
+                                    />
+                                )}
                                 <RoleTaskBoard coopId={coop.id} tasks={availableTasks} />
                                 <MyJobsPanel coopId={coop.id} tasks={tasks} />
                                 <ProposalsPanel coopId={coop.id} coopName={coop.name} coopDescription={coop.description} proposals={proposals} editableEvents={editableEvents} currentUserIsBoardMember={currentUserIsBoardMember}/>

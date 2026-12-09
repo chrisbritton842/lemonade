@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { CommandCenterPageShell } from "@/features/command-center/components/command-center-page-shell";
+import { getTasksToReview } from "@/features/command-center/queries/get-tasks-to-review";
 import { CoopRole } from "@/generated/prisma/enums";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { prisma } from "@/lib/prisma";
@@ -124,6 +125,7 @@ const CommandCenterPage = async ({ params }: CommandCenterPageProps) => {
             memberships: {
                 where: {
                     userId: currentUser.user.id,
+                    leftAt: null,
                 },
                 include: {
                     roles: true,
@@ -301,6 +303,10 @@ const CommandCenterPage = async ({ params }: CommandCenterPageProps) => {
         (membershipRole) => membershipRole.role === CoopRole.BOARD_OF_DIRECTORS
     );
 
+    const tasksToReview = currentUserIsBoardMember
+        ? await getTasksToReview(coop.id)
+        : [];
+
     const calendarEvents = coop.events.map((event) => ({
         id: event.id,
         title: event.title,
@@ -374,6 +380,7 @@ const CommandCenterPage = async ({ params }: CommandCenterPageProps) => {
             products={productItems}
             rules={ruleItems}
             currentUserIsBoardMember={currentUserIsBoardMember}
+            tasksToReview={tasksToReview}
         />
     );
 };

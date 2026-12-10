@@ -61,6 +61,7 @@ export type CommandCenterTask = {
     points: number;
     status: CommandCenterTaskStatus;
     dueDateLabel: string | null;
+    reviewFeedback?: string | null;
 };
 
 export type CommandCenterProduct = {

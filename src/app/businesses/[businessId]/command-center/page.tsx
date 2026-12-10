@@ -227,6 +227,7 @@ const CommandCenterPage = async ({ params }: CommandCenterPageProps) => {
         points: task.points,
         status: task.status,
         dueDateLabel: formatDate(task.dueDate),
+        reviewFeedback: task.reviewFeedback,
     }));
 
     const availableTasks = await prisma.task.findMany({

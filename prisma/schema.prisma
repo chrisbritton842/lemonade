@@ -402,11 +402,7 @@ model TaskPointAward {
   sourceTaskId String @unique
 
   membershipId String
-  membership   Membership @relation(
-    fields: [membershipId],
-    references: [id],
-    onDelete: Restrict
-  )
+  membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Restrict)
 
   role        CoopRole
   points      Int
